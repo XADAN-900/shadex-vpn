@@ -22,7 +22,7 @@ class ShadeXApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         // Dil telefonun diline göre seçilir; desteklenmiyorsa İngilizce.
-        supportedLocales: L10n.codes.map(Locale.new).toList(),
+        supportedLocales: L10n.supportedLocales,
         localeListResolutionCallback: (locales, supported) =>
             L10n.resolveList(locales),
         localizationsDelegates: const [

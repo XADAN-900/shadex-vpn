@@ -30,6 +30,20 @@ jobs:
       - name: Bağımlılıklar
         run: flutter pub get
 
+      # Metinler değişmedikçe çeviriler önbellekten gelir.
+      - name: Çeviri önbelleği
+        id: l10n_cache
+        uses: actions/cache@v4
+        with:
+          path: lib/l10n_auto.g.dart
+          key: l10n-auto-v1-${{ hashFiles('lib/l10n_strings.dart', 'tool/translate.dart') }}
+
+      - name: Her dile otomatik çeviri
+        if: steps.l10n_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: dart run tool/translate.dart
+
       - name: Uygulama ikonu
         run: dart run flutter_launcher_icons
 
@@ -53,8 +67,8 @@ jobs:
       - name: Release yayınla
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5.${{ github.run_number }}
-          name: ShadeX VPN v1.5.${{ github.run_number }}
+          tag_name: v1.6.${{ github.run_number }}
+          name: ShadeX VPN v1.6.${{ github.run_number }}
           body: |
             Telefona kurmak için aşağıdaki **ShadeX-VPN.apk** dosyasını indir.
             Kurulumda "bilinmeyen kaynaklar" izni isteyebilir.
