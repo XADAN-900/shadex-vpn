@@ -25,7 +25,7 @@
 - **Ayarlar:** açılışta otomatik bağlan, akıllı sunucu değiştirme, kapatınca bağlantıyı kes, bildirimde hız, titreşim, Kill Switch kısayolu.
 - **Hızlı açılış:** sunucu listesi önbellekten anında gelir, arka planda güncellenir.
 - **Hızlı DNS:** siteler daha hızlı açılır, DNS sızıntısı önlenir (ayarlardan kapatılabilir).
-- **Her dil:** Türkçe, English, Français, Español, Português, Русский ve العربية elle çevrildi; diğer 75'ten fazla dil derleme sırasında otomatik çevrilir (`tool/translate.dart`). Uygulama telefonun dilinde açılır, çevirisi olmayan dilde İngilizce.
+- **Her dil:** uygulama telefon hangi dildeyse o dilde açılır. Türkçe, English, Français, Español, Português, Русский ve العربية elle çevrildi; diğer bütün diller ilk açılışta `translate.googleapis.com/translate_a/single` ile otomatik çevrilir, telefonda saklanır ve sonraki açılışlarda anında gelir (`lib/l10n.dart`, `lib/translate.dart`).
 - **Taşma yok:** ana ekran kaymaz, her ekran boyutuna kendini sığdırır; büyük yazı boyutunda düzen bozulmaz.
 
 ## APK

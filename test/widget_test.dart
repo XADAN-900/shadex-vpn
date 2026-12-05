@@ -3,7 +3,6 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadex_vpn/l10n.dart';
-import 'package:shadex_vpn/l10n_auto.g.dart';
 import 'package:shadex_vpn/l10n_strings.dart';
 import 'package:shadex_vpn/servers.dart';
 
@@ -57,46 +56,40 @@ void main() {
   });
 
   test('dil telefonun diline göre seçilir', () {
+    L10n.autoTranslate = false; // testte Google'a gitme
     for (final c in handCodes) {
       expect(L10n.resolve(Locale(c, 'XX')).languageCode, c);
       expect(L10n.code, c);
       expect(tr('btn_connect').isNotEmpty, isTrue);
       expect(tr('trying_next', {'n': 2, 'max': 4}).contains('2/4'), isTrue);
     }
-    // Flutter'ın hiç tanımadığı dil: İngilizce.
-    expect(L10n.resolve(const Locale('xx')).languageCode, 'en');
-    expect(L10n.resolve(null).languageCode, 'en');
-    // Almanca: otomatik çeviri varsa Almanca, yoksa İngilizce.
-    expect(
-      L10n.resolve(const Locale('de')).languageCode,
-      autoStrings.containsKey('de') ? 'de' : 'en',
-    );
-    // Önce desteklenmeyen sonra Türkçe tanımlı telefon: Türkçe.
-    expect(
-      L10n.resolveList(const [Locale('xx'), Locale('tr')]).languageCode,
-      'tr',
-    );
+    // Herhangi bir dil: uygulama o dile geçer, çeviri gelene kadar İngilizce.
+    expect(L10n.resolve(const Locale('de')).languageCode, 'de');
+    expect(L10n.code, 'de');
+    expect(tr('btn_connect'), 'CONNECT');
+    // Flutter'ın tanımadığı dil (Yidiş): uygulama dili yine Yidiş,
+    // Flutter'ın kendi metinleri İngilizce, yön sağdan sola.
+    expect(L10n.resolve(const Locale('yi')).languageCode, 'en');
+    expect(L10n.code, 'yi');
+    expect(L10n.isRtl, isTrue);
     // Eski Android kodu: iw = İbranice.
     L10n.resolve(const Locale('iw'));
-    expect(L10n.code, autoStrings.containsKey('he') ? 'he' : 'en');
+    expect(L10n.code, 'he');
+    // Tayvan Çincesi: Geleneksel.
+    L10n.resolve(const Locale('zh', 'TW'));
+    expect(L10n.code, 'zh_Hant');
+    expect(L10n.resolve(null).languageCode, 'en');
     expect(tr('olmayan_anahtar'), 'olmayan_anahtar');
   });
 
-  test('otomatik çevirilerde yer tutucular eksiksiz', () {
-    final en = handCodes.indexOf('en');
-    final ph = RegExp(r'\{\w+\}');
-    autoStrings.forEach((lang, table) {
-      table.forEach((key, value) {
-        final want = ph
-            .allMatches(handStrings[key]![en])
-            .map((m) => m[0])
-            .toSet();
-        final got = ph.allMatches(value).map((m) => m[0]).toSet();
-        expect(got, want, reason: '$lang/$key');
-      });
-    });
-    // Desteklenen diller listesi Flutter'ın tanıdıklarıyla sınırlı.
-    expect(L10n.supportedLocales.map((l) => l.languageCode), contains('tr'));
+  test('çeviride yer tutucular korunur', () {
+    final p = ProtectedText('Trying a faster server ({n}/{max})');
+    expect(p.text, 'Trying a faster server ({0}/{1})');
+    expect(p.restore('Schnelleren Server testen ({0}/{1})'),
+        'Schnelleren Server testen ({n}/{max})');
+    expect(p.restore('Server ({ 1 }/{0})'), 'Server ({max}/{n})');
+    expect(p.restore('Schnelleren Server testen'), isNull); // kayıp
+    expect(ProtectedText('Hello').restore('  Hallo '), 'Hallo');
   });
 
   test('hızlı DNS ayardan kapatılabilir', () {
